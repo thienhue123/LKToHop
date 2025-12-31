@@ -1,0 +1,170 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Mô phỏng LKTOHOP1 – chạy song song code & kết quả</title>
+
+<style>
+body{
+    font-family: Consolas, monospace;
+    background:#f0f2f5;
+    padding:15px;
+}
+.container{
+    display:grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap:15px;
+}
+.box{
+    background:#fff;
+    border:1px solid #ccc;
+    padding:10px;
+}
+textarea{width:100%;height:90px;font-family:Consolas;}
+pre{
+    background:#111;
+    color:#ccc;
+    padding:10px;
+    height:280px;
+    overflow:auto;
+}
+.line{display:block;padding:2px 5px;}
+.active{background:#ffd54f;color:#000;}
+button{margin:4px;padding:6px 12px;font-family:Consolas;}
+#out{
+    background:#000;
+    color:#0f0;
+    padding:10px;
+    height:280px;
+    overflow:auto;
+}
+.assign{color:#4fc3f7}
+.call{color:#ffd54f}
+.result{color:#00e676;font-weight:bold}
+.back{color:#ff5252}
+</style>
+</head>
+
+<body>
+
+<h2>📌 Mô phỏng thuật toán liệt kê tổ hợp (đồng bộ code C++)</h2>
+
+<div class="container">
+
+<!-- BÊN TRÁI -->
+<div class="box">
+<b>📘 Dữ liệu vào</b><br>
+N <input id="n" type="number" value="4" style="width:60px">
+K <input id="k" type="number" value="2" style="width:60px">
+
+<textarea id="names">An
+Binh
+Hong
+Minh</textarea>
+
+<b>💻 Code C++ minh họa</b>
+<pre>
+<span class="line" id="c1">void xuat(){</span>
+<span class="line" id="c2">    for (int i=1; i&lt;=k; i++)</span>
+<span class="line" id="c3">        cout &lt;&lt; a[x[i]] &lt;&lt; " ";</span>
+<span class="line" id="c4">    cout &lt;&lt; endl;</span>
+<span class="line" id="c5">}</span>
+<span class="line" id="c6">void tohop(int i){</span>
+<span class="line" id="c7">    for (int j=x[i-1]+1; j&lt;=n-k+i; j++){</span>
+<span class="line" id="c8">        x[i]=j;</span>
+<span class="line" id="c9">        if (i==k) xuat();</span>
+<span class="line" id="c10">        else tohop(i+1);</span>
+<span class="line" id="c11">    }</span>
+<span class="line" id="c12">}</span>
+</pre>
+</div>
+
+<!-- BÊN PHẢI -->
+<div class="box">
+<b>🎮 Điều khiển</b><br>
+<button onclick="start()">▶ Bắt đầu</button>
+<button onclick="pause()">⏸ Tạm dừng</button>
+<button onclick="resume()">▶▶ Tiếp tục</button>
+<button onclick="stop()">⏹ Kết thúc</button>
+
+<hr>
+<b>📤 Kết quả khi thực thi code</b>
+<div id="out"></div>
+</div>
+
+</div>
+
+<script>
+let n,k,a=[],x=[];
+let stack=[];
+let timer=null;
+let paused=false;
+const out=document.getElementById("out");
+
+function hi(id){
+    document.querySelectorAll(".line").forEach(l=>l.classList.remove("active"));
+    if(id) document.getElementById(id).classList.add("active");
+}
+
+function print(msg,cls=""){
+    let d=document.createElement("div");
+    d.className=cls;
+    d.innerHTML=msg;
+    out.appendChild(d);
+    out.scrollTop=99999;
+}
+
+function start(){
+    stop();
+    out.innerHTML="";
+    n=+document.getElementById("n").value;
+    k=+document.getElementById("k").value;
+    a=document.getElementById("names").value.trim().split("\n");
+    x=Array(k+1).fill(0);
+    stack=[{i:1,j:1}];
+    timer=setInterval(step,900);
+}
+
+function step(){
+    if(paused||stack.length===0)return;
+    let cur=stack[stack.length-1];
+    let i=cur.i;
+
+    hi("c7");
+    if(cur.j>n-k+i){
+        hi("c11");
+        print(`↩ Kết thúc vòng for trong tohop(${i})`,"back");
+        stack.pop();
+        return;
+    }
+
+    hi("c8");
+    x[i]=cur.j;
+    print(`x[${i}] = ${cur.j} (${a[cur.j-1]})`,"assign");
+    cur.j++;
+
+    hi("c9");
+    if(i===k){
+        hi("c1");
+        let r=[];
+        for(let t=1;t<=k;t++) r.push(a[x[t]-1]);
+        print("✅ "+r.join(" "),"result");
+    }else{
+        hi("c10");
+        print(`↘ Gọi tohop(${i+1})`,"call");
+        stack.push({i:i+1,j:x[i]+1});
+    }
+}
+
+function pause(){paused=true;}
+function resume(){paused=false;}
+function stop(){
+    clearInterval(timer);
+    paused=false;
+    stack=[];
+    hi();
+}
+</script>
+
+</body>
+</html>
